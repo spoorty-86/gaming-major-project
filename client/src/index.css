@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Orbitron', sans-serif;
+    --font-body: 'Rajdhani', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: #05070e;
+    color: #f1f5f9;
+    overflow-x: hidden;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.font-display {
+  font-family: 'Orbitron', sans-serif;
+}
+
+.font-body {
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.font-hand {
+  font-family: 'Patrick Hand', cursive, sans-serif;
+}
+
+/* Notebook ruled-paper style for study notes */
+.notebook-paper {
+  background-color: #0b1224;
+  background-image:
+    linear-gradient(90deg, transparent 39px, rgba(244, 63, 94, 0.28) 39px, rgba(244, 63, 94, 0.28) 41px, transparent 41px),
+    repeating-linear-gradient(to bottom, transparent, transparent 31px, rgba(56, 189, 248, 0.09) 31px, rgba(56, 189, 248, 0.09) 32px);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Tactical cyber grid background */
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(14, 165, 233, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(168, 85, 247, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.glow-card {
+  background: linear-gradient(155deg, rgba(14, 21, 42, 0.92), rgba(7, 10, 22, 0.96));
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: 0 0 28px rgba(14, 165, 233, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.glow-card:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 36px rgba(14, 165, 233, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.hud-chamfer {
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+
+.neon-text-cyan {
+  text-shadow: 0 0 14px rgba(34, 211, 238, 0.65);
+}
+
+.neon-text-orange {
+  text-shadow: 0 0 14px rgba(249, 115, 22, 0.65);
+}
+
+.neon-text-purple {
+  text-shadow: 0 0 14px rgba(168, 85, 247, 0.65);
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(6, 182, 212, 0.45), 0 0 28px rgba(168, 85, 247, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(6, 182, 212, 0.75), 0 0 42px rgba(168, 85, 247, 0.4);
+  }
+}
+
+.animate-neon-pulse {
+  animation: pulseGlow 2.4s ease-in-out infinite;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #070a14;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0ea5e9;
+}
