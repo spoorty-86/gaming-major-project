@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trees, Cpu, Database, Lock, CheckCircle2, Play } from 'lucide-react';
-import { apiFetch } from '../api/client';
+import { Trees, Cpu, Database, Lock, CheckCircle2, Play, Sparkles, Unlock } from 'lucide-react';
+import { apiFetch, isPreviewModeEnabled } from '../api/client';
 import type { WorldItem } from '../types';
 
 export const WorldSelectionPage: React.FC = () => {
@@ -23,42 +23,76 @@ export const WorldSelectionPage: React.FC = () => {
   }
 
   const iconMap = { python: Trees, java: Cpu, sql: Database };
+  const previewOpen = isPreviewModeEnabled();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 space-y-8">
-      <div>
-        <p className="font-display text-xs font-bold uppercase tracking-[0.25em] text-cyan-300">
-          Three Programming Worlds
-        </p>
-        <h1 className="mt-1 font-display text-3xl sm:text-4xl font-black text-white">
-          Choose Your World &amp; Difficulty Level
-        </h1>
-        <p className="mt-2 text-sm text-slate-400">
-          Every difficulty level includes Lessons, Normal &amp; Animated Videos, 15 Games, 2 Coding Problems, and a 20-Question Final Assessment.
-        </p>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
+      <div className="glow-card relative overflow-hidden rounded-3xl p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-cyan-500/15 blur-3xl" />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.25em] text-cyan-300">
+              <Sparkles className="h-3.5 w-3.5" /> Three Programming Worlds • 9 Levels
+            </p>
+            <h1 className="mt-1 font-display text-3xl sm:text-4xl font-black text-white">
+              Choose Your World &amp; Difficulty Level
+            </h1>
+            <p className="mt-2 text-sm text-slate-400 max-w-2xl">
+              Every level includes Notebook Lessons, 4-Language 3D Story Videos, Unique Playable Games, Coding Problems, and a 20-Question Final Assessment.
+            </p>
+          </div>
+          {previewOpen && (
+            <span className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400/50 bg-emerald-500/15 px-4 py-2.5 font-display text-xs font-bold uppercase text-emerald-300">
+              <Unlock className="h-4 w-4" /> Preview Mode: All 9 Levels Open
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="space-y-8">
         {worlds.map((w) => {
           const Icon = iconMap[w.slug] || Trees;
+          const biomeStyles: Record<string, { shell: string; tag: string; emoji: string }> = {
+            python: {
+              shell: 'border-emerald-400/45 bg-gradient-to-br from-emerald-500/15 via-teal-500/5 to-cyan-500/15',
+              tag: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+              emoji: '🌴🐍',
+            },
+            java: {
+              shell: 'border-blue-400/45 bg-gradient-to-br from-blue-500/15 via-indigo-500/5 to-purple-500/15',
+              tag: 'bg-blue-500/20 text-blue-300 border-blue-400/40',
+              emoji: '🏙️⚡',
+            },
+            sql: {
+              shell: 'border-orange-400/45 bg-gradient-to-br from-orange-500/15 via-amber-500/5 to-rose-500/15',
+              tag: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
+              emoji: '🔐🗄️',
+            },
+          };
+          const biome = biomeStyles[w.slug] || biomeStyles.python;
           return (
-            <div key={w.id} className="glow-card rounded-2xl p-6 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <div key={w.id} className={`rounded-3xl border p-6 sm:p-7 space-y-6 shadow-xl ${biome.shell}`}>
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/40 pb-5">
                 <div className="flex items-center gap-4">
                   <div
-                    className="flex h-14 w-14 items-center justify-center rounded-2xl border bg-slate-950"
+                    className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 bg-slate-950/90 shadow-lg"
                     style={{ borderColor: w.accent_color, color: w.accent_color }}
                   >
-                    <Icon className="h-7 w-7" />
+                    <Icon className="h-8 w-8" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{w.theme_name}</p>
-                    <h2 className="font-display text-2xl font-black text-white">{w.name}</h2>
+                    <div className="flex items-center gap-2">
+                      <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${biome.tag}`}>
+                        {w.theme_name}
+                      </span>
+                      <span className="text-lg">{biome.emoji}</span>
+                    </div>
+                    <h2 className="font-display text-2xl sm:text-3xl font-black text-white mt-1">{w.name}</h2>
                     <p className="text-xs text-slate-300 max-w-2xl mt-0.5">{w.description}</p>
                   </div>
                 </div>
 
-                <div className="text-right">
+                <div className="rounded-2xl border border-slate-700/50 bg-slate-900/60 px-5 py-3 text-right">
                   <span className="font-display text-3xl font-black" style={{ color: w.accent_color }}>
                     {w.completion_percent}%
                   </span>
@@ -72,12 +106,12 @@ export const WorldSelectionPage: React.FC = () => {
                 {w.levels.map((lvl) => (
                   <div
                     key={lvl.id}
-                    className={`rounded-xl border p-5 flex flex-col justify-between space-y-4 ${
+                    className={`rounded-2xl border p-5 flex flex-col justify-between space-y-4 transition hover:-translate-y-0.5 ${
                       !lvl.is_unlocked
                         ? 'border-slate-800 bg-slate-950/70 opacity-60'
                         : lvl.is_completed
-                          ? 'border-emerald-500/40 bg-emerald-950/15'
-                          : 'border-cyan-500/35 bg-slate-900/80'
+                          ? 'border-emerald-500/40 bg-emerald-500/10'
+                          : 'border-cyan-500/35 bg-slate-900/80 shadow-md'
                     }`}
                   >
                     <div className="space-y-2.5">

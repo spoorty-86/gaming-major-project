@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Trophy, Users, Calendar, Globe, Flame } from 'lucide-react';
+import { Trophy, Users, Calendar, Globe, Flame, Crown, Medal } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type { LeaderboardEntry } from '../types';
@@ -19,16 +19,49 @@ export const LeaderboardPage: React.FC = () => {
   }, [tab, worldSlug]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 space-y-6">
-      <div>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
+      <div className="glow-card relative overflow-hidden rounded-3xl p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-amber-500/15 blur-3xl" />
         <p className="font-display text-xs font-bold uppercase tracking-[0.25em] text-amber-300">
-          Competitive Rankings
+          Competitive Esports Rankings
         </p>
         <h1 className="mt-1 font-display text-3xl sm:text-4xl font-black text-white flex items-center gap-3">
           <Trophy className="h-8 w-8 text-amber-400" />
           Code2Learn Leaderboards
         </h1>
+        <p className="mt-1.5 text-sm text-slate-400">
+          Climb the global, friends, weekly, and world rankings by completing 3D lessons, winning games, and solving code challenges!
+        </p>
       </div>
+
+      {/* Stepped Esports Champions Podium (#2 Left, #1 Tall Center, #3 Right) */}
+      {!loading && entries.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-3 items-end pt-2">
+          {[1, 0, 2].map((rankIdx) => {
+            const e = entries[rankIdx];
+            if (!e) return <div key={rankIdx} className="hidden sm:block" />;
+            const isFirst = rankIdx === 0;
+            const podiumStyle =
+              rankIdx === 0
+                ? 'sm:order-2 border-amber-400/70 bg-gradient-to-b from-amber-500/25 via-orange-500/10 to-slate-900/90 sm:py-8 shadow-[0_0_32px_rgba(251,191,36,0.2)]'
+                : rankIdx === 1
+                ? 'sm:order-1 border-cyan-400/50 bg-gradient-to-b from-cyan-500/20 to-slate-900/90 sm:py-5'
+                : 'sm:order-3 border-orange-500/50 bg-gradient-to-b from-orange-500/20 to-slate-900/90 sm:py-4';
+            const badgeText = ['#1 CHAMPION', '#2 RUNNER-UP', '#3 CONTENDER'][rankIdx];
+            return (
+              <div key={e.id} className={`rounded-3xl border p-5 text-center space-y-2 transition hover:-translate-y-1 ${podiumStyle}`}>
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900/90 border border-white/10 shadow-lg">
+                  {isFirst ? <Crown className="h-7 w-7 text-amber-400" /> : <Medal className="h-6 w-6 text-cyan-300" />}
+                </div>
+                <p className="font-display text-[11px] font-black uppercase tracking-wider text-amber-300">{badgeText}</p>
+                <h3 className="font-display text-lg font-black text-white truncate">{e.display_name}</h3>
+                <p className="font-display text-xl font-black text-cyan-300">{e.xp.toLocaleString()} XP</p>
+                <p className="text-xs text-slate-400">LVL {e.level} • {e.rank_title}</p>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* 5 Leaderboard Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">

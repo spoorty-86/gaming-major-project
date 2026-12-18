@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { VideoLessonPlayer } from '../components/VideoLessonPlayer';
 import { AnimatedExplanationPlayer } from '../components/AnimatedExplanationPlayer';
 import { GamePlayerModal } from '../components/GamePlayerModal';
 import { LessonAssessmentModal } from '../components/LessonAssessmentModal';
@@ -86,7 +85,6 @@ export const LevelWorkspacePage: React.FC = () => {
   // Focused Lesson & 6-Step Sequence State
   const [selectedTopicIdx, setSelectedTopicIdx] = useState(0);
   const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
-  const [understandMode, setUnderstandMode] = useState<'video' | 'animated'>('video');
   const [quickCheckAnswer, setQuickCheckAnswer] = useState<string | null>(null);
 
   // Modals
@@ -151,10 +149,18 @@ export const LevelWorkspacePage: React.FC = () => {
       setCodeMap((prev) => ({ ...initCodes, ...prev }));
 
       if (autoResume && res.topics.length > 0) {
+        const searchParams = new URLSearchParams(window.location.search);
+        const lessonParam = searchParams.get('lesson');
+        const stepParam = Number(searchParams.get('step'));
+        const modeParam = searchParams.get('mode');
+        const paramIdx = lessonParam ? res.topics.findIndex((t) => t.slug === lessonParam) : -1;
         const resumeIdx = res.topics.findIndex((t) => t.lessonProgress.is_unlocked && !t.lessonProgress.is_completed);
-        const targetIdx = resumeIdx >= 0 ? resumeIdx : 0;
+        const targetIdx = paramIdx >= 0 ? paramIdx : resumeIdx >= 0 ? resumeIdx : 0;
         setSelectedTopicIdx(targetIdx);
-        const step = Math.min(6, Math.max(1, res.topics[targetIdx].lessonProgress.current_step)) as 1 | 2 | 3 | 4 | 5 | 6;
+        const step =
+          stepParam >= 1 && stepParam <= 6
+            ? (stepParam as 1 | 2 | 3 | 4 | 5 | 6)
+            : (Math.min(6, Math.max(1, res.topics[targetIdx].lessonProgress.current_step)) as 1 | 2 | 3 | 4 | 5 | 6);
         setActiveStep(step);
       }
 
@@ -705,46 +711,37 @@ export const LevelWorkspacePage: React.FC = () => {
                   <p className="font-display text-xs font-bold uppercase text-purple-300">
                     Step 2 — Understand {currentTopic.name}
                   </p>
-                  <h2 className="font-hand text-3xl text-white">Visual Walkthrough &amp; Key Takeaways</h2>
+                  <h2 className="font-hand text-3xl text-white">3D Real-World Story &amp; Step-by-Step Video</h2>
                 </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setUnderstandMode('video')}
-                    className={`rounded-xl border px-3.5 py-2 text-xs font-bold uppercase cursor-pointer ${
-                      understandMode === 'video'
-                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                        : 'border-slate-700 bg-slate-900 text-slate-400'
-                    }`}
-                  >
-                    Step-by-Step Video
-                  </button>
-                  <button
-                    onClick={() => setUnderstandMode('animated')}
-                    className={`rounded-xl border px-3.5 py-2 text-xs font-bold uppercase cursor-pointer ${
-                      understandMode === 'animated'
-                        ? 'border-purple-400 bg-purple-500/20 text-purple-200'
-                        : 'border-slate-700 bg-slate-900 text-slate-400'
-                    }`}
-                  >
-                    Visual Diagram Animation
-                  </button>
-                </div>
+                <span className="rounded-xl border border-purple-400/40 bg-purple-500/15 px-3.5 py-2 text-xs font-bold uppercase text-purple-200">
+                  Unified 3D Video • KN / TE / HI / EN
+                </span>
               </div>
 
-              {understandMode === 'video' ? (
-                <VideoLessonPlayer
-                  topic={currentTopic}
-                  completed={data.progress.videosCompleted.includes(currentTopic.id)}
-                  onMarkComplete={() => apiFetch(`/api/learning/complete-video/${currentTopic.id}`, { method: 'POST' })}
-                  onOpenAnimated={() => setUnderstandMode('animated')}
-                />
-              ) : (
-                <AnimatedExplanationPlayer
-                  topic={currentTopic}
-                  watched={data.progress.animationsWatched.includes(currentTopic.id)}
-                  onMarkWatched={() => apiFetch(`/api/learning/complete-animation/${currentTopic.id}`, { method: 'POST' })}
-                />
-              )}
+              <AnimatedExplanationPlayer
+                topic={currentTopic}
+                watched={
+                  data.progress.animationsWatched.includes(currentTopic.id) &&
+                  data.progress.videosCompleted.includes(currentTopic.id)
+                }
+                onMarkWatched={async () => {
+                  await Promise.all([
+                    apiFetch(`/api/learning/complete-video/${currentTopic.id}`, { method: 'POST' }),
+                    apiFetch(`/api/learning/complete-animation/${currentTopic.id}`, { method: 'POST' }),
+                  ]);
+                  void loadLevel(false);
+                }}
+                onPrevLesson={
+                  selectedTopicIdx > 0
+                    ? () => selectLesson(selectedTopicIdx - 1)
+                    : undefined
+                }
+                onNextLesson={
+                  selectedTopicIdx + 1 < data.topics.length
+                    ? () => selectLesson(selectedTopicIdx + 1)
+                    : undefined
+                }
+              />
 
               <div className="grid gap-4 md:grid-cols-3 text-xs">
                 <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 space-y-2">

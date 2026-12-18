@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/Navbar';
 import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPage';
@@ -11,6 +12,7 @@ import { InviteFriendsPage } from './pages/InviteFriendsPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AdminPage } from './pages/AdminPage';
+import { VideoTestingDashboardPage } from './pages/VideoTestingDashboardPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
@@ -27,9 +29,10 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <div className="min-h-screen flex flex-col bg-[#05070e] text-slate-100">
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <div className="min-h-screen flex flex-col cyber-grid-bg">
           <Navbar />
           <main className="flex-1">
             <Routes>
@@ -85,6 +88,14 @@ export const App: React.FC = () => {
                 }
               />
               <Route
+                path="/video-testing"
+                element={
+                  <ProtectedRoute>
+                    <VideoTestingDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/admin"
                 element={
                   <ProtectedRoute>
@@ -98,6 +109,7 @@ export const App: React.FC = () => {
         </div>
       </BrowserRouter>
     </AuthProvider>
+    </ThemeProvider>
   );
 };
 

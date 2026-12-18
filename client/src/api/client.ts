@@ -1,4 +1,14 @@
 const TOKEN_KEY = 'code2learn_token';
+const PREVIEW_KEY = 'code2learn_preview_mode';
+
+export function isPreviewModeEnabled(): boolean {
+  const raw = localStorage.getItem(PREVIEW_KEY);
+  return raw === null ? true : raw === 'true';
+}
+
+export function setPreviewModeEnabled(enabled: boolean): void {
+  localStorage.setItem(PREVIEW_KEY, enabled ? 'true' : 'false');
+}
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -17,6 +27,9 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
+  }
+  if (isPreviewModeEnabled()) {
+    headers['X-Preview-Mode'] = '1';
   }
 
   const res = await fetch(path, {

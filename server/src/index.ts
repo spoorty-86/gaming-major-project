@@ -11,6 +11,7 @@ import codingRoutes from './routes/coding.js';
 import assessmentsRoutes from './routes/assessments.js';
 import socialRoutes from './routes/social.js';
 import adminRoutes from './routes/admin.js';
+import ttsRoutes from './routes/tts.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,6 +35,7 @@ app.use('/api/coding', codingRoutes);
 app.use('/api/assessments', assessmentsRoutes);
 app.use('/api', socialRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/tts', ttsRoutes);
 
 const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');
 if (fs.existsSync(clientDist)) {

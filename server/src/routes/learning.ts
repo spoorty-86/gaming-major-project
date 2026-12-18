@@ -11,6 +11,10 @@ import {
 
 const router = Router();
 
+function isPreviewOrAdmin(req: AuthedRequest): boolean {
+  return req.user?.role === 'admin' || req.query.preview === '1' || req.headers['x-preview-mode'] === '1';
+}
+
 router.get('/worlds', requireAuth, (req: AuthedRequest, res) => {
   const userId = req.user!.userId;
   const worlds = db.prepare('SELECT * FROM worlds ORDER BY order_index ASC').all() as Array<{
@@ -70,7 +74,7 @@ router.get('/worlds', requireAuth, (req: AuthedRequest, res) => {
 
       return {
         ...lvl,
-        is_unlocked: req.user!.role === 'admin' ? true : prog.is_unlocked === 1,
+        is_unlocked: isPreviewOrAdmin(req) ? true : prog.is_unlocked === 1,
         is_completed: prog.is_completed === 1,
         progress_percent: pct,
         stats: {
@@ -129,7 +133,7 @@ router.get('/worlds/:worldSlug/levels/:levelSlug', requireAuth, (req: AuthedRequ
   }
 
   const prog = getOrCreateProgress(userId, level.id);
-  if (req.user!.role !== 'admin' && prog.is_unlocked !== 1) {
+  if (!isPreviewOrAdmin(req) && prog.is_unlocked !== 1) {
     res.status(403).json({ error: 'This level is locked. Complete the previous level first!' });
     return;
   }
@@ -191,7 +195,7 @@ router.get('/worlds/:worldSlug/levels/:levelSlug', requireAuth, (req: AuthedRequ
         step_coding_done: lp.step_coding_done === 1,
         step_assessment_done: lp.step_assessment_done === 1,
         assessment_best_score: lp.assessment_best_score,
-        is_unlocked: req.user!.role === 'admin' ? true : lp.is_unlocked === 1,
+        is_unlocked: isPreviewOrAdmin(req) ? true : lp.is_unlocked === 1,
         is_completed: lp.is_completed === 1,
       },
       lesson: {

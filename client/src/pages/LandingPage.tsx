@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { Intro3DCinematicPlayer } from '../components/Intro3DCinematicPlayer';
 
 export const LandingPage: React.FC = () => {
   const { user } = useAuth();
@@ -115,6 +116,11 @@ export const LandingPage: React.FC = () => {
             </span>
           ))}
         </div>
+      </section>
+
+      {/* Cinematic 3D Introduction Video */}
+      <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+        <Intro3DCinematicPlayer />
       </section>
 
       {/* 3 Worlds */}

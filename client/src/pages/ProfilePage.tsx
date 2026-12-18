@@ -65,17 +65,30 @@ export const ProfilePage: React.FC = () => {
 
   const u = data.user;
 
+  const initials = (u.display_name || u.username || 'P').slice(0, 2).toUpperCase();
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 space-y-8">
-      <div className="glow-card rounded-2xl p-6 flex flex-wrap items-center justify-between gap-6">
-        <div>
-          <p className="font-display text-xs font-bold uppercase tracking-[0.25em] text-purple-300">
-            Profile, Skins &amp; Certificates
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-black text-white">{u.display_name}</h1>
-          <p className="text-sm text-slate-400">
-            @{u.username} • {u.rank_title} (LVL {u.level})
-          </p>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8">
+      <div className="glow-card relative overflow-hidden rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-6">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-purple-500/15 blur-3xl" />
+        <div className="relative flex items-center gap-4">
+          <div className="relative shrink-0">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 via-indigo-600 to-cyan-500 font-display text-2xl font-black text-white shadow-xl">
+              {initials}
+            </div>
+            <span className="absolute -bottom-2 -right-2 rounded-lg bg-amber-400 px-2 py-0.5 font-display text-[10px] font-black text-slate-950 shadow">
+              LVL {u.level}
+            </span>
+          </div>
+          <div>
+            <p className="font-display text-xs font-bold uppercase tracking-[0.25em] text-purple-300">
+              Player Profile, Skins &amp; Certificates
+            </p>
+            <h1 className="mt-1 font-display text-3xl font-black text-white">{u.display_name}</h1>
+            <p className="text-sm text-slate-400">
+              @{u.username} • <span className="text-cyan-300 font-semibold">{u.rank_title}</span>
+            </p>
+          </div>
         </div>
 
         <div className="flex gap-3 text-center">
@@ -129,17 +142,29 @@ export const ProfilePage: React.FC = () => {
         )}
       </section>
 
-      {/* 3D Skins */}
+      {/* 3D Character Skin Armory */}
       <section className="space-y-4">
-        <h2 className="font-display text-xl font-black text-white flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-cyan-400" /> 3D Character Skins
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-xl font-black text-white flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-cyan-400" /> 3D Hero Skin Armory
+          </h2>
+          <span className="rounded-full border border-cyan-400/40 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-300">
+            Equipped: {u.equipped_skin}
+          </span>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.skins.map((s) => {
             const owned = u.unlocked_skins.includes(s.code);
             const equipped = u.equipped_skin === s.code;
             return (
-              <div key={s.id} className="glow-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div
+                key={s.id}
+                className={`rounded-3xl border p-5 flex flex-col justify-between space-y-4 transition hover:-translate-y-0.5 ${
+                  equipped
+                    ? 'border-emerald-400/60 bg-gradient-to-br from-emerald-500/15 to-cyan-500/10 shadow-lg'
+                    : 'glow-card'
+                }`}
+              >
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="rounded bg-purple-500/15 border border-purple-400/30 px-2.5 py-0.5 text-[11px] font-bold uppercase text-purple-200">

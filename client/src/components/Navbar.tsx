@@ -13,11 +13,16 @@ import {
   Zap,
   Menu,
   X,
+  Film,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -29,6 +34,7 @@ export const Navbar: React.FC = () => {
     ? [
         { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
         { to: '/worlds', label: 'Worlds', icon: Globe },
+        { to: '/video-testing', label: '3D Videos', icon: Film },
         { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
         { to: '/invite', label: 'Invite Friends', icon: UserPlus },
         { to: '/profile', label: 'Profile', icon: User },
@@ -54,7 +60,7 @@ export const Navbar: React.FC = () => {
           </div>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-0.5">
           {navLinks.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.to);
@@ -62,20 +68,30 @@ export const Navbar: React.FC = () => {
               <Link
                 key={item.to}
                 to={item.to}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider transition ${
+                className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap transition ${
                   active
                     ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/40 shadow-[0_0_15px_rgba(34,211,238,0.2)]'
                     : 'text-slate-300 hover:bg-slate-800/70 hover:text-white border border-transparent'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/85 px-2.5 py-2 text-xs font-bold text-amber-300 hover:border-cyan-400/60 transition cursor-pointer"
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label="Toggle Light/Dark Theme"
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-indigo-600" />}
+            <span className="hidden xl:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
           {user ? (
             <>
               <div className="hidden sm:flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-xs font-semibold">

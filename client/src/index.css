@@ -1,17 +1,32 @@
 @import "tailwindcss";
 
 @layer base {
-  :root {
+  :root,
+  [data-theme="dark"] {
     --font-display: 'Orbitron', sans-serif;
     --font-body: 'Rajdhani', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
+    --c2l-bg: #05070e;
+    --c2l-surface: #0b1224;
+    --c2l-text: #f1f5f9;
+    --c2l-muted: #94a3b8;
+    --c2l-border: rgba(56, 189, 248, 0.22);
+  }
+
+  [data-theme="light"] {
+    --c2l-bg: #f1f5fe;
+    --c2l-surface: #ffffff;
+    --c2l-text: #0f172a;
+    --c2l-muted: #475569;
+    --c2l-border: rgba(37, 99, 235, 0.2);
   }
 
   body {
     font-family: var(--font-body);
-    background-color: #05070e;
-    color: #f1f5f9;
+    background-color: var(--c2l-bg);
+    color: var(--c2l-text);
     overflow-x: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   code, pre, .font-mono {
@@ -40,12 +55,27 @@
   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
+[data-theme="light"] .notebook-paper {
+  background-color: #fffef7;
+  color: #1e293b;
+  background-image:
+    linear-gradient(90deg, transparent 39px, rgba(244, 63, 94, 0.35) 39px, rgba(244, 63, 94, 0.35) 41px, transparent 41px),
+    repeating-linear-gradient(to bottom, transparent, transparent 31px, rgba(59, 130, 246, 0.14) 31px, rgba(59, 130, 246, 0.14) 32px);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
 /* Tactical cyber grid background */
 .cyber-grid-bg {
   background-image:
     linear-gradient(to right, rgba(14, 165, 233, 0.07) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(168, 85, 247, 0.07) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+
+[data-theme="light"] .cyber-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.08) 1px, transparent 1px);
 }
 
 .glow-card {
@@ -57,6 +87,98 @@
 .glow-card:hover {
   border-color: rgba(56, 189, 248, 0.5);
   box-shadow: 0 0 36px rgba(14, 165, 233, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="light"] .glow-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 255, 0.98));
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  box-shadow: 0 10px 30px rgba(30, 41, 59, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+}
+
+[data-theme="light"] .glow-card:hover {
+  border-color: rgba(37, 99, 235, 0.45);
+  box-shadow: 0 16px 36px rgba(37, 99, 235, 0.12);
+}
+
+/* Global Light-Theme readability overrides for dark-first Tailwind classes across all pages */
+[data-theme="light"] .bg-\[\#05070e\],
+[data-theme="light"] .bg-\[\#05070e\]\/90,
+[data-theme="light"] .bg-\[\#070b18\]\/90 {
+  background-color: rgba(248, 250, 255, 0.92) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .bg-slate-900,
+[data-theme="light"] .bg-slate-900\/95,
+[data-theme="light"] .bg-slate-900\/90,
+[data-theme="light"] .bg-slate-900\/85,
+[data-theme="light"] .bg-slate-900\/80,
+[data-theme="light"] .bg-slate-900\/70,
+[data-theme="light"] .bg-slate-950,
+[data-theme="light"] .bg-slate-950\/95,
+[data-theme="light"] .bg-slate-950\/90 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .bg-slate-800,
+[data-theme="light"] .bg-slate-800\/80,
+[data-theme="light"] .bg-slate-800\/70 {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .border-slate-800,
+[data-theme="light"] .border-slate-800\/80,
+[data-theme="light"] .border-slate-700,
+[data-theme="light"] .border-slate-700\/80 {
+  border-color: rgba(148, 163, 184, 0.4) !important;
+}
+
+[data-theme="light"] .text-white {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .text-slate-100,
+[data-theme="light"] .text-slate-200,
+[data-theme="light"] .text-slate-300 {
+  color: #1e293b !important;
+}
+
+[data-theme="light"] .text-slate-400 {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .text-cyan-300,
+[data-theme="light"] .text-cyan-200 {
+  color: #0284c7 !important;
+}
+
+[data-theme="light"] .text-purple-300,
+[data-theme="light"] .text-purple-200 {
+  color: #7c3aed !important;
+}
+
+[data-theme="light"] .text-emerald-300,
+[data-theme="light"] .text-emerald-200 {
+  color: #059669 !important;
+}
+
+[data-theme="light"] .text-amber-300,
+[data-theme="light"] .text-amber-200,
+[data-theme="light"] .text-orange-200,
+[data-theme="light"] .text-orange-300 {
+  color: #d97706 !important;
+}
+
+/* Keep white text inside vibrant gradient CTA buttons even in Light Theme */
+[data-theme="light"] .bg-gradient-to-r.text-white,
+[data-theme="light"] .bg-gradient-to-br.text-white,
+[data-theme="light"] .bg-cyan-500.text-white,
+[data-theme="light"] .bg-emerald-600.text-white,
+[data-theme="light"] .bg-rose-500.text-white {
+  color: #ffffff !important;
 }
 
 .hud-chamfer {
@@ -93,12 +215,9 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #070a14;
+  background: var(--c2l-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #475569;
   border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #0ea5e9;
 }
