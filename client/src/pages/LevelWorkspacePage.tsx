@@ -32,7 +32,7 @@ import type {
 } from '../types';
 
 interface LevelPayload {
-  world: { id: number; slug: 'python' | 'java' | 'sql'; name: string; accent_color: string };
+  world: { id: number; slug: 'python' | 'java' | 'sql' | 'aptitude'; name: string; accent_color: string };
   level: { id: number; slug: string; title: string; description: string };
   progress: {
     lessonsCompleted: number[];
@@ -301,11 +301,12 @@ export const LevelWorkspacePage: React.FC = () => {
   const completedLessonsCount = data.topics.filter((t) => t.lessonProgress.is_completed).length;
   const levelPct = Math.round((completedLessonsCount / Math.max(1, data.topics.length)) * 100);
 
+  const isAptitude = data.world.slug === 'aptitude';
   const steps = [
     { num: 1 as const, label: '1. Learn', icon: BookOpen, done: lp.step_learn_done },
     { num: 2 as const, label: '2. Understand', icon: Lightbulb, done: lp.step_understand_done },
-    { num: 3 as const, label: '3. Unique Game', icon: Gamepad2, done: lp.step_game_done },
-    { num: 4 as const, label: '4. Coding', icon: Code2, done: lp.step_coding_done },
+    { num: 3 as const, label: '3. Game', icon: Gamepad2, done: lp.step_game_done },
+    { num: 4 as const, label: isAptitude ? '4. Practice' : '4. Coding', icon: isAptitude ? ClipboardCheck : Code2, done: lp.step_coding_done },
     { num: 5 as const, label: '5. Assessment', icon: ClipboardCheck, done: lp.step_assessment_done },
     { num: 6 as const, label: '6. Complete', icon: Award, done: lp.is_completed },
   ];
@@ -869,7 +870,7 @@ export const LevelWorkspacePage: React.FC = () => {
                   onClick={() => setActiveStep(4)}
                   className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-6 py-3 font-display text-xs font-black uppercase text-slate-950 cursor-pointer"
                 >
-                  Step 4: Coding Challenge →
+                  {isAptitude ? 'Step 4: Practice & Shortcuts →' : 'Step 4: Coding Challenge →'}
                 </button>
               </div>
             </div>
@@ -1020,6 +1021,57 @@ export const LevelWorkspacePage: React.FC = () => {
                     setLessonAssessOpen(true);
                   }}
                   className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-500 to-orange-500 px-6 py-3 font-display text-xs font-black uppercase text-white cursor-pointer"
+                >
+                  Step 5: Take Lesson Assessment →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 4 (APTITUDE CODING-FREE PRACTICE & SHORTCUT DRILL) */}
+          {activeStep === 4 && !currentTopic.codingProblem && (
+            <div className="glow-card rounded-2xl p-6 sm:p-8 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div>
+                  <p className="font-display text-xs font-bold uppercase text-pink-300">
+                    Step 4 — Aptitude Formula &amp; Shortcut Practice
+                  </p>
+                  <h2 className="font-display text-2xl font-black text-white">{currentTopic.name}</h2>
+                </div>
+                <Link
+                  to="/aptitude-arena"
+                  className="rounded-xl border border-pink-400/50 bg-pink-500/15 px-4 py-2 font-display text-xs font-bold uppercase text-pink-200 hover:bg-pink-500/25"
+                >
+                  Open Placement Mock &amp; Practice Hub →
+                </Link>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-4 space-y-2">
+                  <p className="font-display text-xs font-bold uppercase text-cyan-300">Key Formulas &amp; Shortcuts</p>
+                  <pre className="whitespace-pre-wrap font-mono text-xs text-slate-200">{currentTopic.lesson.syntax}</pre>
+                </div>
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2">
+                  <p className="font-display text-xs font-bold uppercase text-emerald-300">Solved Example</p>
+                  <p className="text-xs font-bold text-white">{currentTopic.lesson.practical_examples[0]?.title}</p>
+                  <pre className="whitespace-pre-wrap font-mono text-xs text-slate-200">{currentTopic.lesson.practical_examples[0]?.code}</pre>
+                  <p className="text-xs font-bold text-emerald-300">Answer: {currentTopic.lesson.practical_examples[0]?.output}</p>
+                </div>
+              </div>
+
+              <div className="flex justify-between pt-2">
+                <button
+                  onClick={() => setActiveStep(3)}
+                  className="rounded-xl border border-slate-700 bg-slate-900 px-5 py-2.5 text-xs font-bold uppercase text-slate-300 cursor-pointer"
+                >
+                  ← Back to Game
+                </button>
+                <button
+                  onClick={() => {
+                    setActiveStep(5);
+                    setLessonAssessOpen(true);
+                  }}
+                  className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 px-6 py-3 font-display text-xs font-black uppercase text-white cursor-pointer"
                 >
                   Step 5: Take Lesson Assessment →
                 </button>

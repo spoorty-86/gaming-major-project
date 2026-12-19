@@ -101,39 +101,41 @@
   box-shadow: 0 16px 36px rgba(37, 99, 235, 0.12);
 }
 
-/* Global Light-Theme readability overrides for dark-first Tailwind classes across all pages */
-[data-theme="light"] .bg-\[\#05070e\],
-[data-theme="light"] .bg-\[\#05070e\]\/90,
-[data-theme="light"] .bg-\[\#070b18\]\/90 {
-  background-color: rgba(248, 250, 255, 0.92) !important;
-  color: #0f172a !important;
-}
-
-[data-theme="light"] .bg-slate-900,
-[data-theme="light"] .bg-slate-900\/95,
-[data-theme="light"] .bg-slate-900\/90,
-[data-theme="light"] .bg-slate-900\/85,
-[data-theme="light"] .bg-slate-900\/80,
-[data-theme="light"] .bg-slate-900\/70,
-[data-theme="light"] .bg-slate-950,
-[data-theme="light"] .bg-slate-950\/95,
-[data-theme="light"] .bg-slate-950\/90 {
+/* Global Light-Theme readability overrides across ALL pages */
+[data-theme="light"] [class*="bg-[#0"]:not(pre),
+[data-theme="light"] [class*="bg-slate-900"]:not(pre),
+[data-theme="light"] [class*="bg-slate-950"]:not(pre) {
   background-color: rgba(255, 255, 255, 0.95) !important;
   color: #0f172a !important;
 }
 
-[data-theme="light"] .bg-slate-800,
-[data-theme="light"] .bg-slate-800\/80,
-[data-theme="light"] .bg-slate-800\/70 {
+[data-theme="light"] [class*="bg-slate-800"]:not(pre) {
   background-color: #e2e8f0 !important;
   color: #0f172a !important;
 }
 
-[data-theme="light"] .border-slate-800,
-[data-theme="light"] .border-slate-800\/80,
-[data-theme="light"] .border-slate-700,
-[data-theme="light"] .border-slate-700\/80 {
-  border-color: rgba(148, 163, 184, 0.4) !important;
+[data-theme="light"] [class*="via-slate-900"] {
+  --tw-gradient-via: rgba(255, 255, 255, 0.92) !important;
+}
+
+[data-theme="light"] [class*="to-slate-900"] {
+  --tw-gradient-to: rgba(241, 245, 249, 0.96) !important;
+}
+
+/* Keep dark terminal/code blocks readable in both themes */
+[data-theme="light"] pre,
+[data-theme="light"] .bg-\[\#121622\] {
+  background-color: #0f172a !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="light"] pre .text-slate-300 {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="light"] [class*="border-slate-800"],
+[data-theme="light"] [class*="border-slate-700"] {
+  border-color: rgba(148, 163, 184, 0.42) !important;
 }
 
 [data-theme="light"] .text-white {
@@ -172,12 +174,20 @@
   color: #d97706 !important;
 }
 
-/* Keep white text inside vibrant gradient CTA buttons even in Light Theme */
+[data-theme="light"] .text-rose-300,
+[data-theme="light"] .text-rose-200 {
+  color: #e11d48 !important;
+}
+
+/* Keep white text inside vibrant gradient or solid CTA buttons in Light Theme */
 [data-theme="light"] .bg-gradient-to-r.text-white,
 [data-theme="light"] .bg-gradient-to-br.text-white,
 [data-theme="light"] .bg-cyan-500.text-white,
+[data-theme="light"] .bg-purple-500.text-white,
 [data-theme="light"] .bg-emerald-600.text-white,
-[data-theme="light"] .bg-rose-500.text-white {
+[data-theme="light"] .bg-rose-500.text-white,
+[data-theme="light"] .bg-gradient-to-r .text-white,
+[data-theme="light"] .bg-gradient-to-br .text-white {
   color: #ffffff !important;
 }
 

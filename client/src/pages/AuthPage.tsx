@@ -1,8 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Swords, UserPlus, LogIn, ShieldCheck, AlertCircle, Gift } from 'lucide-react';
+import { Swords, UserPlus, LogIn, ShieldCheck, AlertCircle, Gift, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../api/client';
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (cfg: {
+            client_id: string;
+            callback: (resp: { credential?: string }) => void;
+          }) => void;
+          renderButton: (
+            el: HTMLElement,
+            opts: { theme?: string; size?: string; width?: number; text?: string; shape?: string }
+          ) => void;
+        };
+      };
+    };
+  }
+}
 
 export const AuthPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -18,9 +38,80 @@ export const AuthPage: React.FC = () => {
   const [referralCode, setReferralCode] = useState(refFromUrl);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState<string | null>(
+    (import.meta as unknown as { env?: { VITE_GOOGLE_CLIENT_ID?: string } }).env?.VITE_GOOGLE_CLIENT_ID || null
+  );
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [showClientIdBox, setShowClientIdBox] = useState(false);
+  const [manualClientId, setManualClientId] = useState('');
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
 
-  const { user, login, register } = useAuth();
+  const { user, login, register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!googleClientId) {
+      apiFetch<{ enabled: boolean; clientId: string | null }>('/api/auth/google-config')
+        .then((res) => {
+          if (res.enabled && res.clientId) setGoogleClientId(res.clientId);
+        })
+        .catch(() => {});
+    }
+  }, [googleClientId]);
+
+  useEffect(() => {
+    if (!googleClientId || !googleBtnRef.current) return;
+
+    const initGoogle = () => {
+      if (!window.google?.accounts?.id || !googleBtnRef.current) return;
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: async (response: { credential?: string }) => {
+          if (!response.credential) {
+            setError('Google Sign-In did not return a valid credential.');
+            return;
+          }
+          setError(null);
+          setGoogleLoading(true);
+          try {
+            const res = await loginWithGoogle(response.credential, referralCode);
+            navigate(res.user.role === 'admin' ? '/admin' : '/dashboard');
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'Google Sign-In failed.');
+          } finally {
+            setGoogleLoading(false);
+          }
+        },
+      });
+      googleBtnRef.current.innerHTML = '';
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: 360,
+        text: 'continue_with',
+        shape: 'pill',
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      initGoogle();
+      return;
+    }
+
+    const existingScript = document.getElementById('google-gsi-client');
+    if (existingScript) {
+      existingScript.addEventListener('load', initGoogle);
+      return () => existingScript.removeEventListener('load', initGoogle);
+    }
+
+    const script = document.createElement('script');
+    script.id = 'google-gsi-client';
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = initGoogle;
+    document.head.appendChild(script);
+  }, [googleClientId, loginWithGoogle, navigate, referralCode]);
 
   useEffect(() => {
     if (refFromUrl) {
@@ -187,6 +278,81 @@ export const AuthPage: React.FC = () => {
             {submitting ? 'Authenticating...' : mode === 'login' ? 'Enter Code2Learn' : 'Register & Claim Starter Coins'}
           </button>
         </form>
+
+        {/* Continue with Google OAuth */}
+        <div className="space-y-2.5">
+          <div className="relative flex items-center justify-center">
+            <span className="h-px w-full bg-slate-800" />
+            <span className="bg-slate-900 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              Or continue with
+            </span>
+            <span className="h-px w-full bg-slate-800" />
+          </div>
+
+          {googleLoading ? (
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 py-3 text-xs font-semibold text-cyan-300">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Verifying Google Account...
+            </div>
+          ) : googleClientId ? (
+            <div className="flex justify-center">
+              <div ref={googleBtnRef} />
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => setShowClientIdBox((v) => !v)}
+                className="w-full flex items-center justify-center gap-3 rounded-xl border border-slate-700 bg-white py-2.5 px-4 text-sm font-bold text-slate-900 hover:bg-slate-100 transition cursor-pointer shadow-sm"
+              >
+                <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                </svg>
+                Continue with Google
+              </button>
+
+              {showClientIdBox && (
+                <div className="rounded-xl border border-cyan-500/35 bg-slate-900/90 p-3.5 space-y-2 text-xs">
+                  <p className="font-bold text-cyan-300">Connect Your Google OAuth Client ID</p>
+                  <p className="text-slate-400">
+                    Google Sign-In requires a real Web Client ID from{' '}
+                    <a
+                      href="https://console.cloud.google.com/apis/credentials"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-cyan-300 underline"
+                    >
+                      Google Cloud Console
+                    </a>{' '}
+                    and <code className="text-amber-300">GOOGLE_CLIENT_ID=...</code> in your server <code className="text-amber-300">.env</code> file.
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={manualClientId}
+                      onChange={(e) => setManualClientId(e.target.value)}
+                      placeholder="123456-abc.apps.googleusercontent.com"
+                      className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const clean = manualClientId.trim();
+                        if (clean) setGoogleClientId(clean);
+                      }}
+                      className="rounded-lg bg-cyan-500 px-3 py-1.5 font-bold text-slate-950 cursor-pointer"
+                    >
+                      Load
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5 space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold uppercase text-slate-400">

@@ -13,6 +13,10 @@ interface AuthContextValue {
     email?: string,
     referralCode?: string
   ) => Promise<{ user: UserProfile; referralApplied: boolean }>;
+  loginWithGoogle: (
+    credential: string,
+    referralCode?: string
+  ) => Promise<{ user: UserProfile; isNewUser: boolean; linkedExisting: boolean; referralApplied: boolean }>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -74,13 +78,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { user: res.user, referralApplied: res.referralApplied };
   };
 
+  const loginWithGoogle = async (credential: string, referralCode?: string) => {
+    const res = await apiFetch<{
+      token: string;
+      user: UserProfile;
+      isNewUser: boolean;
+      linkedExisting: boolean;
+      referralApplied: boolean;
+    }>('/api/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ credential, referralCode }),
+    });
+    setStoredToken(res.token);
+    setUser(res.user);
+    return {
+      user: res.user,
+      isNewUser: res.isNewUser,
+      linkedExisting: res.linkedExisting,
+      referralApplied: res.referralApplied,
+    };
+  };
+
   const logout = () => {
     setStoredToken(null);
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, login, register, loginWithGoogle, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

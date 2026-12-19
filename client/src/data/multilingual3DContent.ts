@@ -190,6 +190,27 @@ export interface RealWorld3DScript {
 }
 
 export function resolveSceneKind(slug: string): RealWorldSceneKind {
+  if (slug.startsWith('apt-')) {
+    if (slug.includes('profit') || slug.includes('percent') || slug.includes('interest') || slug.includes('simplification') || slug.includes('average') || slug.includes('partnership') || slug.includes('ratio')) {
+      return 'checkout_counter';
+    }
+    if (slug.includes('time-work') || slug.includes('pipes') || slug.includes('clocks')) {
+      return 'factory_conveyor';
+    }
+    if (slug.includes('speed') || slug.includes('train') || slug.includes('boat') || slug.includes('direction')) {
+      return 'traffic_signal';
+    }
+    if (slug.includes('di-') || slug.includes('series') || slug.includes('ranking') || slug.includes('seating') || slug.includes('puzzles')) {
+      return 'inventory_ledger';
+    }
+    if (slug.includes('coding-decoding') || slug.includes('blood') || slug.includes('probability') || slug.includes('permutations')) {
+      return 'bank_vault';
+    }
+    if (slug.includes('vocabulary') || slug.includes('synonym') || slug.includes('antonym') || slug.includes('grammar') || slug.includes('error') || slug.includes('sentence') || slug.includes('fill') || slug.includes('para') || slug.includes('reading') || slug.includes('active') || slug.includes('direct')) {
+      return 'classroom';
+    }
+    return 'bridge_network';
+  }
   if (slug === 'py-functions' || slug === 'java-methods' || slug === 'java-overloading' || slug === 'sql-procedures') {
     return 'juice_shop';
   }
@@ -1069,7 +1090,399 @@ const TOPIC_SPECIFIC_STORIES: Record<string, Record<LangCode, SceneStoryStepTemp
   },
 };
 
+function buildAptitudeMotionScript(topic: TopicDetail, lang: LangCode): RealWorld3DScript {
+  const formulaLine =
+    topic.lesson.syntax.split('\n').find((l) => l.trim() && !l.endsWith(':')) || topic.lesson.definition;
+  const exTitle = topic.lesson.practical_examples[0]?.title || topic.name;
+  const exSteps = topic.lesson.practical_examples[0]?.code || formulaLine;
+  const exOut = topic.lesson.practical_examples[0]?.output || 'OK';
+  const isNumSys = topic.slug === 'apt-number-system';
+
+  const stepsByLang: Record<LangCode, SceneStep3D[]> = {
+    en: [
+      {
+        id: 1,
+        label: 'Problem Hook',
+        actionTag: 'hook',
+        pillText: isNumSys ? '4³¹ + 4³² → Unit Digit?' : exTitle,
+        narration: isNumSys
+          ? 'Look at 4 to the power 31 plus 4 to the power 32 on screen. A normal calculator overflows, but our placement trick solves it in 2 seconds!'
+          : `Look at this problem on screen: ${exTitle}. Instead of slow manual calculation, watch how a simple visual trick solves it in seconds!`,
+        subtitle: isNumSys ? '4³¹ + 4³²: Calculator fails, shortcut solves in 2s!' : `${exTitle} — 2-Second Placement Trick!`,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 2,
+        label: 'Core Formula',
+        actionTag: 'formula',
+        pillText: formulaLine.slice(0, 42),
+        narration: `Here is the core formula highlighted on screen: ${formulaLine}. Keeping this rule in mind makes every calculation clean.`,
+        subtitle: `Core Formula: ${formulaLine}`,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 3,
+        label: 'Step-by-Step Pattern',
+        actionTag: 'pattern',
+        pillText: isNumSys ? 'Last digits: 4, 6, 4, 6' : 'Step-by-Step Breakdown',
+        narration: isNumSys
+          ? 'Watch the powers of 4 appear step by step: 4 power 1 ends in 4, 4 power 2 ends in 6, 4 power 3 ends in 4, and 4 power 4 ends in 6!'
+          : `Watch each calculation step appear on screen: ${exSteps}`,
+        subtitle: isNumSys ? 'Powers of 4 always end in 4 or 6!' : exSteps.split('\n')[0] || exTitle,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 4,
+        label: 'Why It Works',
+        actionTag: 'cycle',
+        pillText: isNumSys ? '4 ↔ 6 Cycle (×4)' : 'IN → Formula → OUT',
+        narration: isNumSys
+          ? 'Why do only 4 and 6 repeat? Because multiplying 4 by 4 gives 16 ending in 6, and 6 by 4 gives 24 ending in 4. The cycle repeats forever!'
+          : `Notice the visual flow on screen: your given input passes directly through the formula to produce the exact output.`,
+        subtitle: isNumSys ? '4 × 4 = 16 (6), 6 × 4 = 24 (4) — endless cycle!' : 'Input passes through the Formula to give Output.',
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 5,
+        label: 'Speed Rule',
+        actionTag: 'rule',
+        pillText: isNumSys ? 'Odd → 4 | Even → 6' : 'Speed Shortcut Rule',
+        narration: isNumSys
+          ? 'The rule on screen is super simple: if the power of 4 is odd, the unit digit is 4; if the power is even, the unit digit is 6!'
+          : `Remember the shortcut rule shown on screen so you can eliminate wrong options rapidly.`,
+        subtitle: isNumSys ? 'Odd power → 4 | Even power → 6' : formulaLine,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 6,
+        label: 'Solved Example',
+        actionTag: 'example',
+        pillText: exOut,
+        narration: isNumSys
+          ? 'Now apply the rule to our question: 31 is odd so unit digit is 4, and 32 is even so unit digit is 6.'
+          : `Applying this method to our example ${exTitle} gives us the result ${exOut}.`,
+        subtitle: isNumSys ? '4³¹ (odd) → 4, 4³² (even) → 6' : `${exTitle} → ${exOut}`,
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+      {
+        id: 7,
+        label: 'Final Answer',
+        actionTag: 'answer',
+        pillText: isNumSys ? '4 + 6 = 10 → 0 ✓' : `Answer: ${exOut} ✓`,
+        narration: isNumSys
+          ? 'Adding 4 plus 6 gives 10, so the final unit digit is 0! Verified in just two seconds.'
+          : `That gives our verified final answer: ${exOut}!`,
+        subtitle: isNumSys ? '4 + 6 = 10 → Unit Digit = 0 ✓' : `Verified Answer: ${exOut} ✓`,
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+      {
+        id: 8,
+        label: 'Summary & Shortcut',
+        actionTag: 'summary',
+        pillText: 'Ready for Practice! ✓',
+        narration: `Great job! Review the takeaway on screen and test your speed in the ${topic.name} game and practice questions next.`,
+        subtitle: `Summary: Master ${topic.name} with visual shortcuts!`,
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+    ],
+    kn: [
+      {
+        id: 1,
+        label: 'ಪ್ರಶ್ನೆ ಮತ್ತು ತಂತ್ರ',
+        actionTag: 'hook',
+        pillText: isNumSys ? '4³¹ + 4³² → Unit Digit?' : exTitle,
+        narration: isNumSys
+          ? 'ಪರದೆಯ ಮೇಲಿರುವ 4 ಘಾತ 31 ಪ್ಲಸ್ 4 ಘಾತ 32 ನೋಡಿ. ಸಾಮಾನ್ಯ ಕ್ಯಾಲ್ಕುಲೇಟರ್ ವಿಫಲವಾಗುತ್ತದೆ, ಆದರೆ ನಮ್ಮ ಶಾರ್ಟ್‌ಕಟ್ ಕೇವಲ 2 ಸೆಕೆಂಡಿನಲ್ಲಿ ಉತ್ತರ ನೀಡುತ್ತದೆ!'
+          : `ಪರದೆಯ ಮೇಲಿರುವ ಈ ಪ್ರಶ್ನೆಯನ್ನು ನೋಡಿ. ಉದ್ದದ ಲೆಕ್ಕದ ಬದಲು ಸರಳ ದೃಶ್ಯ ತಂತ್ರದಿಂದ ಕೆಲವೇ ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಉತ್ತರ ಕಂಡುಹಿಡಿಯುವುದು ಹೇಗೆಂದು ನೋಡೋಣ!`,
+        subtitle: isNumSys ? '4³¹ + 4³²: ಕ್ಯಾಲ್ಕುಲೇಟರ್ ಬದಲಿಗೆ 2 ಸೆಕೆಂಡಿನ ಶಾರ್ಟ್‌ಕಟ್!' : `${exTitle} — 2 ಸೆಕೆಂಡಿನ ಶಾರ್ಟ್‌ಕಟ್!`,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 2,
+        label: 'ಮುಖ್ಯ ಸೂತ್ರ',
+        actionTag: 'formula',
+        pillText: formulaLine.slice(0, 42),
+        narration: `ಪರದೆಯ ಮೇಲೆ ಹೈಲೈಟ್ ಆಗಿರುವ ಮುಖ್ಯ ಸೂತ್ರವನ್ನು ಗಮನಿಸಿ. ಈ ನಿಯಮವನ್ನು ನೆನಪಿಟ್ಟರೆ ಪ್ರತಿಯೊಂದು ಲೆಕ್ಕವೂ ಸುಲಭವಾಗುತ್ತದೆ.`,
+        subtitle: `ಸೂತ್ರ: ${formulaLine}`,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 3,
+        label: 'ಹಂತ ಹಂತದ ಮಾದರಿ',
+        actionTag: 'pattern',
+        pillText: isNumSys ? 'ಕೊನೆಯ ಅಂಕೆಗಳು: 4, 6, 4, 6' : 'ಹಂತ ಹಂತದ ಲೆಕ್ಕಾಚಾರ',
+        narration: isNumSys
+          ? '4 ರ ಘಾತಗಳನ್ನು ಹಂತ ಹಂತವಾಗಿ ನೋಡಿ: 4 ಘಾತ 1 ರಲ್ಲಿ ಕೊನೆಯ ಅಂಕೆ 4, 4 ಘಾತ 2 ರಲ್ಲಿ 6, 4 ಘಾತ 3 ರಲ್ಲಿ 4, ಮತ್ತು 4 ಘಾತ 4 ರಲ್ಲಿ 6 ಬರುತ್ತದೆ!'
+          : `ಪರದೆಯ ಮೇಲೆ ಒಂದೊಂದಾಗಿ ಕಾಣಿಸುವ ಲೆಕ್ಕಾಚಾರದ ಹಂತಗಳನ್ನು ಗಮನಿಸಿ.`,
+        subtitle: isNumSys ? '4 ರ ಘಾತಗಳು ಯಾವಾಗಲೂ 4 ಅಥವಾ 6 ರಲ್ಲಿ ಕೊನೆಗೊಳ್ಳುತ್ತವೆ!' : 'ಹಂತ ಹಂತದ ವಿವರಣೆ ಪರದೆಯ ಮೇಲಿದೆ.',
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 4,
+        label: 'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ',
+        actionTag: 'cycle',
+        pillText: isNumSys ? '4 ↔ 6 ಚಕ್ರ (×4)' : 'IN → Formula → OUT',
+        narration: isNumSys
+          ? 'ಏಕೆ ಕೇವಲ 4 ಮತ್ತು 6 ಮಾತ್ರ ಪುನರಾವರ್ತನೆಯಾಗುತ್ತವೆ? ಏಕೆಂದರೆ 4 ಗುಣಿಸು 4 ಎಂದರೆ 16, ಮತ್ತು 6 ಗುಣಿಸು 4 ಎಂದರೆ 24! ಈ ಚಕ್ರ ನಿರಂತರವಾಗಿ ನಡೆಯುತ್ತದೆ.'
+          : `ಪರದೆಯ ಮೇಲಿನ ಚಿತ್ರವನ್ನು ನೋಡಿ: ನೀಡಿದ ಮೌಲ್ಯವು ಸೂತ್ರದ ಮೂಲಕ ಹಾದು ನಿಖರವಾದ ಉತ್ತರವನ್ನು ನೀಡುತ್ತದೆ.`,
+        subtitle: isNumSys ? '4 × 4 = 16 (6), 6 × 4 = 24 (4) — ನಿರಂತರ ಚಕ್ರ!' : 'ನೀಡಿದ ಮೌಲ್ಯದಿಂದ ಸೂತ್ರದ ಮೂಲಕ ನಿಖರ ಉತ್ತರ.',
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 5,
+        label: 'ವೇಗದ ನಿಯಮ',
+        actionTag: 'rule',
+        pillText: isNumSys ? 'Odd → 4 | Even → 6' : 'ವೇಗದ ಶಾರ್ಟ್‌ಕಟ್ ನಿಯಮ',
+        narration: isNumSys
+          ? 'ಪರದೆಯ ಮೇಲಿರುವ ನಿಯಮ ಬಹಳ ಸರಳವಾಗಿದೆ: ಘಾತವು ಬೆಸ ಸಂಖ್ಯೆಯಾಗಿದ್ದರೆ ಕೊನೆಯ ಅಂಕೆ 4, ಮತ್ತು ಸಮ ಸಂಖ್ಯೆಯಾಗಿದ್ದರೆ ಕೊನೆಯ ಅಂಕೆ 6!'
+          : `ಪರದೆಯ ಮೇಲಿರುವ ಶಾರ್ಟ್‌ಕಟ್ ನಿಯಮವನ್ನು ಬಳಸಿ ಪರೀಕ್ಷೆಯಲ್ಲಿ ವೇಗವಾಗಿ ಉತ್ತರಿಸಬಹುದು.`,
+        subtitle: isNumSys ? 'ಬೆಸ ಘಾತ → 4 | ಸಮ ಘಾತ → 6' : formulaLine,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 6,
+        label: 'ಉದಾಹರಣೆ ಲೆಕ್ಕ',
+        actionTag: 'example',
+        pillText: exOut,
+        narration: isNumSys
+          ? 'ಈಗ ನಮ್ಮ ಪ್ರಶ್ನೆಗೆ ನಿಯಮವನ್ನು ಅನ್ವಯಿಸೋಣ: 31 ಬೆಸ ಸಂಖ್ಯೆ ಆದ್ದರಿಂದ 4, ಮತ್ತು 32 ಸಮ ಸಂಖ್ಯೆ ಆದ್ದರಿಂದ 6 ಬರುತ್ತದೆ.'
+          : `ಈ ವಿಧಾನವನ್ನು ನಮ್ಮ ಉದಾಹರಣೆಗೆ ಅನ್ವಯಿಸಿದಾಗ ನಮಗೆ ${exOut} ಎಂಬ ಉತ್ತರ ಸಿಗುತ್ತದೆ.`,
+        subtitle: isNumSys ? '4³¹ (ಬೆಸ) → 4, 4³² (ಸಮ) → 6' : `ಉತ್ತರ: ${exOut}`,
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+      {
+        id: 7,
+        label: 'ಅಂತಿಮ ಉತ್ತರ',
+        actionTag: 'answer',
+        pillText: isNumSys ? '4 + 6 = 10 → 0 ✓' : `ಉತ್ತರ: ${exOut} ✓`,
+        narration: isNumSys
+          ? '4 ಪ್ಲಸ್ 6 ಎಂದರೆ 10, ಆದ್ದರಿಂದ ಅಂತಿಮ ಘಟಕದ ಅಂಕೆ 0 ಆಗಿರುತ್ತದೆ! ಕೇವಲ ಎರಡು ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಉತ್ತರ ಸಿದ್ಧವಾಗಿದೆ.'
+          : `ಪರದೆಯ ಮೇಲೆ ಕಾಣಿಸುವಂತೆ ನಮ್ಮ ದೃಢೀಕೃತ ಅಂತಿಮ ಉತ್ತರ ${exOut} ಆಗಿದೆ!`,
+        subtitle: isNumSys ? '4 + 6 = 10 → Unit Digit = 0 ✓' : `ದೃಢೀಕೃತ ಉತ್ತರ: ${exOut} ✓`,
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+      {
+        id: 8,
+        label: 'ಸಾರಾಂಶ',
+        actionTag: 'summary',
+        pillText: 'ಅಭ್ಯಾಸಕ್ಕೆ ಸಿದ್ಧ! ✓',
+        narration: `ಅದ್ಭುತ! ಪರದೆಯ ಮೇಲಿನ ಸಾರಾಂಶವನ್ನು ನೋಡಿ ಮತ್ತು ಮುಂದಿನ ಆಟ ಹಾಗೂ ಅಭ್ಯಾಸ ಪ್ರಶ್ನೆಗಳಲ್ಲಿ ನಿಮ್ಮ ವೇಗವನ್ನು ಪರೀಕ್ಷಿಸಿ.`,
+        subtitle: 'ಸಾರಾಂಶ: ದೃಶ್ಯ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳೊಂದಿಗೆ ವೇಗವಾಗಿ ಬಿಡಿಸಿ!',
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+    ],
+    te: [
+      {
+        id: 1,
+        label: 'ప్రశ్న & ట్రిక్',
+        actionTag: 'hook',
+        pillText: isNumSys ? '4³¹ + 4³² → Unit Digit?' : exTitle,
+        narration: isNumSys
+          ? 'తెరపై ఉన్న 4 పవర్ 31 ప్లస్ 4 పవర్ 32 చూడండి. సాధారణ క్యాలిక్యులేటర్ ఆగిపోతుంది, కానీ మన షార్ట్‌కట్ కేవలం 2 సెకన్లలో సమాధానం ఇస్తుంది!'
+          : `తెరపై ఉన్న ఈ ప్రశ్నను చూడండి. పెద్ద లెక్కల బదులు సులభమైన విజువల్ ట్రిక్‌తో క్షణాల్లో ఎలా సాధించాలో చూద్దాం!`,
+        subtitle: isNumSys ? '4³¹ + 4³²: 2 సెకన్ల ప్లేస్‌మెంట్ ట్రిక్!' : `${exTitle} — 2 సెకన్ల ట్రిక్!`,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 2,
+        label: 'ప్రధాన సూత్రం',
+        actionTag: 'formula',
+        pillText: formulaLine.slice(0, 42),
+        narration: `తెరపై హైలైట్ అయిన ప్రధాన సూత్రాన్ని చూడండి. ఈ నియమాన్ని గుర్తుంచుకుంటే ప్రతి లెక్క సులభమవుతుంది.`,
+        subtitle: `సూత్రం: ${formulaLine}`,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 3,
+        label: 'దశలవారీ ప్యాటర్న్',
+        actionTag: 'pattern',
+        pillText: isNumSys ? 'చివరి అంకెలు: 4, 6, 4, 6' : 'దశలవారీ లెక్కింపు',
+        narration: isNumSys
+          ? '4 యొక్క పవర్స్ వరుసగా చూడండి: 4 పవర్ 1 లో చివరి అంకె 4, 4 పవర్ 2 లో 6, 4 పవర్ 3 లో 4, మరియు 4 పవర్ 4 లో 6 వస్తుంది!'
+          : `తెరపై ఒకదాని తర్వాత ఒకటిగా వస్తున్న లెక్కింపు దశలను గమనించండి.`,
+        subtitle: isNumSys ? '4 పవర్స్ ఎల్లప్పుడూ 4 లేదా 6 తో ముగుస్తాయి!' : 'దశలవారీ వివరణ తెరపై ఉంది.',
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 4,
+        label: 'ఇది ఎలా పనిచేస్తుంది',
+        actionTag: 'cycle',
+        pillText: isNumSys ? '4 ↔ 6 చక్రం (×4)' : 'IN → Formula → OUT',
+        narration: isNumSys
+          ? '4 మరియు 6 మాత్రమే ఎందుకు మళ్ళీ వస్తాయి? ఎందుకంటే 4 గుణకారం 4 అంటే 16, మరియు 6 గుణకారం 4 అంటే 24! ఈ చక్రం ఎప్పటికీ కొనసాగుతుంది.'
+          : `తెరపై ఉన్న చిత్రాన్ని చూడండి: ఇచ్చిన ఇన్‌పుట్ సూత్రం ద్వారా వెళ్లి ఖచ్చితమైన అవుట్‌పుట్ ఇస్తుంది.`,
+        subtitle: isNumSys ? '4 × 4 = 16 (6), 6 × 4 = 24 (4) — నిరంతర చక్రం!' : 'సూత్రం ద్వారా ఖచ్చితమైన సమాధానం.',
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 5,
+        label: 'వేగవంతమైన నియమం',
+        actionTag: 'rule',
+        pillText: isNumSys ? 'Odd → 4 | Even → 6' : 'స్పీడ్ షార్ట్‌కట్ నియమం',
+        narration: isNumSys
+          ? 'తెరపై ఉన్న నియమం చాలా సులభం: పవర్ బేసి సంఖ్య అయితే చివరి అంకె 4, సరి సంఖ్య అయితే చివరి అంకె 6!'
+          : `తెరపై ఉన్న ఈ షార్ట్‌కట్ నియమంతో పరీక్షల్లో చాలా వేగంగా సమాధానం గుర్తించవచ్చు.`,
+        subtitle: isNumSys ? 'బేసి పవర్ → 4 | సరి పవర్ → 6' : formulaLine,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 6,
+        label: 'ఉదాహరణ సాధన',
+        actionTag: 'example',
+        pillText: exOut,
+        narration: isNumSys
+          ? 'ఇప్పుడు మన ప్రశ్నకు ఈ నియమాన్ని వాడుదాం: 31 బేసి సంఖ్య కాబట్టి 4, మరియు 32 సరి సంఖ్య కాబట్టి 6 వస్తుంది.'
+          : `ఈ పద్ధతిని మన ఉదాహరణపై ఉపయోగిస్తే ${exOut} అనే సమాధానం వస్తుంది.`,
+        subtitle: isNumSys ? '4³¹ (బేసి) → 4, 4³² (సరి) → 6' : `సమాధానం: ${exOut}`,
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+      {
+        id: 7,
+        label: 'తుది సమాధానం',
+        actionTag: 'answer',
+        pillText: isNumSys ? '4 + 6 = 10 → 0 ✓' : `సమాధానం: ${exOut} ✓`,
+        narration: isNumSys
+          ? '4 ప్లస్ 6 కలిపితే 10 అవుతుంది, కాబట్టి చివరి యూనిట్ డిజిట్ 0! కేవలం రెండు సెకన్లలో సమాధానం సిద్ధమైంది.'
+          : `తెరపై చూపినట్లుగా మన ఖచ్చితమైన తుది సమాధానం ${exOut}!`,
+        subtitle: isNumSys ? '4 + 6 = 10 → Unit Digit = 0 ✓' : `ధృవీకరించిన సమాధానం: ${exOut} ✓`,
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+      {
+        id: 8,
+        label: 'సారాంశం',
+        actionTag: 'summary',
+        pillText: 'ప్రాక్టీస్‌కు సిద్ధం! ✓',
+        narration: `చాలా బాగుంది! తెరపై ఉన్న సారాంశాన్ని చూసి, తర్వాతి గేమ్ మరియు ప్రాక్టీస్ ప్రశ్నలలో మీ వేగాన్ని పరీక్షించుకోండి.`,
+        subtitle: 'సారాంశం: విజువల్ షార్ట్‌కట్‌లతో వేగంగా సాధించండి!',
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+    ],
+    hi: [
+      {
+        id: 1,
+        label: 'सवाल और ट्रिक',
+        actionTag: 'hook',
+        pillText: isNumSys ? '4³¹ + 4³² → Unit Digit?' : exTitle,
+        narration: isNumSys
+          ? 'स्क्रीन पर 4 की पावर 31 प्लस 4 की पावर 32 देखें। आम कैलकुलेटर यहाँ फेल हो जाता है, लेकिन हमारी ट्रिक से जवाब सिर्फ़ 2 सेकंड में आता है!'
+          : `स्क्रीन पर दिया गया यह सवाल देखें। लंबे तरीके के बजाय आसान विज़ुअल ट्रिक से सेकंडों में हल निकालना सीखें!`,
+        subtitle: isNumSys ? '4³¹ + 4³²: कैलकुलेटर फेल, ट्रिक से 2 सेकंड में हल!' : `${exTitle} — 2 सेकंड की ट्रिक!`,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 2,
+        label: 'मुख्य सूत्र',
+        actionTag: 'formula',
+        pillText: formulaLine.slice(0, 42),
+        narration: `स्क्रीन पर हाइलाइट किया गया मुख्य सूत्र देखें। इस नियम को याद रखने से हर सवाल बेहद आसान हो जाता है।`,
+        subtitle: `सूत्र: ${formulaLine}`,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 3,
+        label: 'क्रमबद्ध पैटर्न',
+        actionTag: 'pattern',
+        pillText: isNumSys ? 'आखिरी अंक: 4, 6, 4, 6' : 'स्टेप-बाय-स्टेप हल',
+        narration: isNumSys
+          ? '4 की पावर्स को ध्यान से देखें: 4 की पावर 1 में आखिरी अंक 4, पावर 2 में 6, पावर 3 में 4, और पावर 4 में 6 आता है!'
+          : `स्क्रीन पर एक-एक करके दिख रहे गणना के चरणों को ध्यान से देखें।`,
+        subtitle: isNumSys ? '4 की पावर हमेशा 4 या 6 पर खत्म होती है!' : 'चरणबद्ध हल स्क्रीन पर दिखाया गया है।',
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 4,
+        label: 'यह कैसे काम करता है',
+        actionTag: 'cycle',
+        pillText: isNumSys ? '4 ↔ 6 चक्र (×4)' : 'IN → Formula → OUT',
+        narration: isNumSys
+          ? 'सिर्फ़ 4 और 6 ही क्यों दोहराते हैं? क्योंकि 4 गुना 4 बराबर 16 और 6 गुना 4 बराबर 24 होता है! यह झूला ऐसे ही चलता रहता है।'
+          : `स्क्रीन पर दिख रहे डायग्राम में आपका इनपुट सीधे सूत्र से गुज़रकर सटीक उत्तर देता है।`,
+        subtitle: isNumSys ? '4 × 4 = 16 (6), 6 × 4 = 24 (4) — निरंतर चक्र!' : 'सूत्र के माध्यम से सटीक उत्तर प्राप्त होता है।',
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 5,
+        label: 'स्पीड नियम',
+        actionTag: 'rule',
+        pillText: isNumSys ? 'Odd → 4 | Even → 6' : 'स्पीड शॉर्टकट नियम',
+        narration: isNumSys
+          ? 'स्क्रीन पर नियम बिल्कुल आसान है: अगर 4 की पावर ऑड है तो यूनिट डिजिट 4, और अगर ईवन है तो यूनिट डिजिट 6 होगा!'
+          : `स्क्रीन पर दिखाए गए शॉर्टकट नियम से आप परीक्षा में गलत विकल्प तुरंत हटा सकते हैं।`,
+        subtitle: isNumSys ? 'ऑड पावर → 4 | ईवन पावर → 6' : formulaLine,
+        codeHighlight: formulaLine,
+      },
+      {
+        id: 6,
+        label: 'उदाहरण हल',
+        actionTag: 'example',
+        pillText: exOut,
+        narration: isNumSys
+          ? 'अब यही नियम अपने सवाल पर लगाएँ: 31 ऑड है इसलिए 4, और 32 ईवन है इसलिए 6 मिलेगा।'
+          : `इस तरीके को उदाहरण पर लागू करने से हमें ${exOut} परिणाम मिलता है।`,
+        subtitle: isNumSys ? '4³¹ (odd) → 4, 4³² (even) → 6' : `उत्तर: ${exOut}`,
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+      {
+        id: 7,
+        label: 'अंतिम उत्तर',
+        actionTag: 'answer',
+        pillText: isNumSys ? '4 + 6 = 10 → 0 ✓' : `उत्तर: ${exOut} ✓`,
+        narration: isNumSys
+          ? '4 प्लस 6 बराबर 10 होता है, इसलिए आखिरी यूनिट डिजिट 0 होगा! सिर्फ़ दो सेकंड में सटीक उत्तर तैयार है।'
+          : `स्क्रीन पर दिख रहा हमारा सत्यापित अंतिम उत्तर ${exOut} है!`,
+        subtitle: isNumSys ? '4 + 6 = 10 → Unit Digit = 0 ✓' : `सत्यापित उत्तर: ${exOut} ✓`,
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+      {
+        id: 8,
+        label: 'सारांश',
+        actionTag: 'summary',
+        pillText: 'अभ्यास के लिए तैयार! ✓',
+        narration: `बहुत बढ़िया! स्क्रीन पर सारांश देखें और अब अगले गेम तथा अभ्यास प्रश्नों में अपनी गति परखें।`,
+        subtitle: 'सारांश: विज़ुअल शॉर्टकट से तेज़ी से हल करें!',
+        codeHighlight: formulaLine,
+        outputText: exOut,
+      },
+    ],
+  };
+
+  const quizPromptByLang: Record<LangCode, { q: string; exp: string }> = {
+    en: { q: `Based on this animated explanation of ${topic.name}, what is the verified result?`, exp: `The correct result is "${exOut}".` },
+    kn: { q: `ಈ ${topic.name} ಅನಿಮೇಟೆಡ್ ವಿವರಣೆಯ ಪ್ರಕಾರ, ಸರಿಯಾದ ಉತ್ತರ ಯಾವುದು?`, exp: `ಸರಿಯಾದ ಉತ್ತರ "${exOut}".` },
+    te: { q: `ఈ ${topic.name} యానిమేటెడ్ వివరణ ప్రకారం, సరైన సమాధానం ఏమిటి?`, exp: `సరైన సమాధానం "${exOut}".` },
+    hi: { q: `इस ${topic.name} एनिमेटेड व्याख्या के अनुसार सही उत्तर क्या है?`, exp: `सही उत्तर "${exOut}" है।` },
+  };
+
+  return {
+    sceneKind: 'checkout_counter',
+    sceneTitle: `${topic.name} — Animated Visual Explanation`,
+    codeBlock: exSteps,
+    interactiveHint: 'Watch the step-by-step animated formula & visual calculation!',
+    steps: stepsByLang[lang],
+    quiz: {
+      question: quizPromptByLang[lang].q,
+      options: [exOut, 'Cannot be determined', 'None of these', '0'].filter((v, i, a) => a.indexOf(v) === i),
+      correct: exOut,
+      explanation: quizPromptByLang[lang].exp,
+    },
+  };
+}
+
 export function getRealWorld3DScript(topic: TopicDetail, lang: LangCode): RealWorld3DScript {
+  if (topic.slug.startsWith('apt-')) {
+    return buildAptitudeMotionScript(topic, lang);
+  }
   const sceneKind = topic.slug === 'py-functions' ? 'juice_shop' : resolveSceneKind(topic.slug);
   const sceneMeta = SCENE_LABELS[sceneKind][lang];
   const codeBlock =

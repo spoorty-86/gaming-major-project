@@ -416,3 +416,19 @@ export function initializeStudentAccount(userId: number, username: string, start
     insertLessonProg.run(userId, lvl.id);
   }
 }
+
+export function ensureGoogleAuthColumns(): void {
+  const cols = db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;
+  const colNames = new Set(cols.map((c) => c.name));
+
+  if (!colNames.has('google_id')) {
+    db.exec('ALTER TABLE users ADD COLUMN google_id TEXT;');
+  }
+  if (!colNames.has('avatar_url')) {
+    db.exec('ALTER TABLE users ADD COLUMN avatar_url TEXT;');
+  }
+  if (!colNames.has('auth_provider')) {
+    db.exec("ALTER TABLE users ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'local';");
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id) WHERE google_id IS NOT NULL;');
+}

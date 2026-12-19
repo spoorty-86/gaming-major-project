@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trees, Cpu, Database, Lock, CheckCircle2, Play, Sparkles, Unlock } from 'lucide-react';
+import { Trees, Cpu, Database, Lock, CheckCircle2, Play, Sparkles, Unlock, Brain } from 'lucide-react';
 import { apiFetch, isPreviewModeEnabled } from '../api/client';
 import type { WorldItem } from '../types';
 
@@ -22,7 +22,7 @@ export const WorldSelectionPage: React.FC = () => {
     );
   }
 
-  const iconMap = { python: Trees, java: Cpu, sql: Database };
+  const iconMap: Record<string, typeof Trees> = { python: Trees, java: Cpu, sql: Database, aptitude: Brain };
   const previewOpen = isPreviewModeEnabled();
 
   return (
@@ -32,7 +32,7 @@ export const WorldSelectionPage: React.FC = () => {
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.25em] text-cyan-300">
-              <Sparkles className="h-3.5 w-3.5" /> Three Programming Worlds • 9 Levels
+              <Sparkles className="h-3.5 w-3.5" /> Four Learning Worlds • 12 Levels
             </p>
             <h1 className="mt-1 font-display text-3xl sm:text-4xl font-black text-white">
               Choose Your World &amp; Difficulty Level
@@ -68,6 +68,11 @@ export const WorldSelectionPage: React.FC = () => {
               tag: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
               emoji: '🔐🗄️',
             },
+            aptitude: {
+              shell: 'border-pink-400/45 bg-gradient-to-br from-pink-500/15 via-fuchsia-500/5 to-purple-500/15',
+              tag: 'bg-pink-500/20 text-pink-300 border-pink-400/40',
+              emoji: '🧠⚡',
+            },
           };
           const biome = biomeStyles[w.slug] || biomeStyles.python;
           return (
@@ -92,13 +97,23 @@ export const WorldSelectionPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-700/50 bg-slate-900/60 px-5 py-3 text-right">
+                <div className="flex items-center gap-3">
+                  {w.slug === 'aptitude' && (
+                    <Link
+                      to="/aptitude-arena"
+                      className="rounded-2xl border border-pink-400/50 bg-pink-500/15 px-4 py-3 font-display text-xs font-black uppercase text-pink-200 hover:bg-pink-500/25 transition"
+                    >
+                      Placement Mock Hub →
+                    </Link>
+                  )}
+                  <div className="rounded-2xl border border-slate-700/50 bg-slate-900/60 px-5 py-3 text-right">
                   <span className="font-display text-3xl font-black" style={{ color: w.accent_color }}>
                     {w.completion_percent}%
                   </span>
                   <p className="text-xs text-slate-400">
                     {w.completed_levels}/{w.total_levels} Levels Mastered
                   </p>
+                </div>
                 </div>
               </div>
 

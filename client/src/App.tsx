@@ -13,6 +13,7 @@ import { LeaderboardPage } from './pages/LeaderboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AdminPage } from './pages/AdminPage';
 import { VideoTestingDashboardPage } from './pages/VideoTestingDashboardPage';
+import { AptitudeArenaPage } from './pages/AptitudeArenaPage';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
@@ -84,6 +85,14 @@ export const App: React.FC = () => {
                 element={
                   <ProtectedRoute>
                     <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/aptitude-arena"
+                element={
+                  <ProtectedRoute>
+                    <AptitudeArenaPage />
                   </ProtectedRoute>
                 }
               />

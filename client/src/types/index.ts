@@ -3,6 +3,8 @@ export interface UserProfile {
   username: string;
   display_name: string;
   email?: string;
+  avatar_url?: string | null;
+  auth_provider?: 'local' | 'google';
   role: 'student' | 'admin';
   xp: number;
   coins: number;
@@ -49,7 +51,7 @@ export interface LevelSummary {
 
 export interface WorldItem {
   id: number;
-  slug: 'python' | 'java' | 'sql';
+  slug: 'python' | 'java' | 'sql' | 'aptitude';
   name: string;
   subtitle: string;
   theme_name: string;

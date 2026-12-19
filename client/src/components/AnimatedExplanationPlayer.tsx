@@ -27,6 +27,7 @@ import {
   type LangCode,
 } from '../data/multilingual3DContent';
 import { RealWorld3DScene, type SceneInteractionEvent } from './RealWorld3DScene';
+import { AptitudeMotionGraphicsScene } from './AptitudeMotionGraphicsScene';
 
 interface AnimatedExplanationPlayerProps {
   topic: TopicDetail;
@@ -499,16 +500,25 @@ export const AnimatedExplanationPlayer: React.FC<AnimatedExplanationPlayerProps>
         {/* Left: 3D Scene + Subtitles */}
         <div className="lg:col-span-7 flex flex-col gap-3">
           <div className="relative">
-            <RealWorld3DScene
-              sceneKind={script.sceneKind}
-              topicSlug={topic.slug}
-              stepIndex={stepIndex}
-              actionTag={activeStep?.actionTag || 'idle'}
-              isPlaying={isPlaying}
-              speed={speed}
-              lang={lang}
-              onInteract={handleSceneInteract}
-            />
+            {topic.slug.startsWith('apt-') && activeStep ? (
+              <AptitudeMotionGraphicsScene
+                topic={topic}
+                stepIndex={stepIndex}
+                activeStep={activeStep}
+                isPlaying={isPlaying}
+              />
+            ) : (
+              <RealWorld3DScene
+                sceneKind={script.sceneKind}
+                topicSlug={topic.slug}
+                stepIndex={stepIndex}
+                actionTag={activeStep?.actionTag || 'idle'}
+                isPlaying={isPlaying}
+                speed={speed}
+                lang={lang}
+                onInteract={handleSceneInteract}
+              />
+            )}
 
             {/* Step badge overlay */}
             <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/85 border border-cyan-500/40 text-xs font-semibold text-cyan-300 shadow">
@@ -541,60 +551,92 @@ export const AnimatedExplanationPlayer: React.FC<AnimatedExplanationPlayerProps>
           )}
         </div>
 
-        {/* Right: macOS-Style Synchronized Code & Output Panel */}
+        {/* Right: Synchronized Code (Programming) OR Active Scene Key Visual (Aptitude) */}
         <div className="lg:col-span-5 flex flex-col gap-3">
-          <div className="rounded-xl border border-slate-700/80 bg-[#121622] p-3.5 flex-1 shadow-xl">
-            <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+          {topic.slug.startsWith('apt-') ? (
+            <div className="rounded-xl border border-slate-700/80 bg-slate-900/95 p-4 flex-1 space-y-3 shadow-xl">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 uppercase">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Scene Explanation
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 ml-1">
-                  <Terminal className="w-3.5 h-3.5" />
-                  {ui.ui.codeSync}
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-semibold">
+                  {stepIndex + 1} / {totalSteps}
                 </span>
               </div>
-              <span className="text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono">
-                {activeStep?.codeHighlight}
-              </span>
-            </div>
-
-            <pre className="text-xs sm:text-sm font-mono bg-slate-950 rounded-lg p-3 overflow-x-auto border border-slate-800/80 leading-relaxed">
-              {codeLines.map((line, idx) => {
-                const highlight = activeStep?.codeHighlight?.trim();
-                const isActiveLine =
-                  Boolean(highlight) &&
-                  (line.includes(highlight) || highlight.includes(line.trim())) &&
-                  line.trim().length > 0;
-                return (
-                  <div
-                    key={idx}
-                    className={`px-2 py-0.5 rounded transition-colors ${
-                      isActiveLine
-                        ? 'bg-cyan-500/20 text-cyan-200 border-l-2 border-cyan-400'
-                        : 'text-slate-300'
-                    }`}
-                  >
-                    <span className="text-slate-600 select-none mr-3">{idx + 1}</span>
-                    {line}
+              <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-3.5 space-y-2">
+                <div className="text-xs font-bold text-cyan-300 uppercase">
+                  {activeStep?.label}
+                </div>
+                <p className="text-sm text-white leading-relaxed">
+                  {activeStep?.subtitle}
+                </p>
+              </div>
+              {activeStep?.outputText && (
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                  <div className="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">
+                    {ui.ui.outputLabel}
                   </div>
-                );
-              })}
-            </pre>
-
-            {activeStep?.outputText && (
-              <div className="mt-3 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                <div className="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">
-                  {ui.ui.outputLabel}
+                  <div className="font-mono text-sm font-bold text-emerald-200 mt-0.5">
+                    {activeStep.outputText}
+                  </div>
                 </div>
-                <div className="font-mono text-xs sm:text-sm text-emerald-200 mt-0.5">
-                  {activeStep.outputText}
+              )}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-slate-700/80 bg-[#121622] p-3.5 flex-1 shadow-xl">
+              <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-800">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 ml-1">
+                    <Terminal className="w-3.5 h-3.5" />
+                    {ui.ui.codeSync}
+                  </span>
                 </div>
+                <span className="text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono">
+                  {activeStep?.codeHighlight}
+                </span>
               </div>
-            )}
-          </div>
+
+              <pre className="text-xs sm:text-sm font-mono bg-slate-950 rounded-lg p-3 overflow-x-auto border border-slate-800/80 leading-relaxed">
+                {codeLines.map((line, idx) => {
+                  const highlight = activeStep?.codeHighlight?.trim();
+                  const isActiveLine =
+                    Boolean(highlight) &&
+                    (line.includes(highlight) || highlight.includes(line.trim())) &&
+                    line.trim().length > 0;
+                  return (
+                    <div
+                      key={idx}
+                      className={`px-2 py-0.5 rounded transition-colors ${
+                        isActiveLine
+                          ? 'bg-cyan-500/20 text-cyan-200 border-l-2 border-cyan-400'
+                          : 'text-slate-300'
+                      }`}
+                    >
+                      <span className="text-slate-600 select-none mr-3">{idx + 1}</span>
+                      {line}
+                    </div>
+                  );
+                })}
+              </pre>
+
+              {activeStep?.outputText && (
+                <div className="mt-3 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                  <div className="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">
+                    {ui.ui.outputLabel}
+                  </div>
+                  <div className="font-mono text-xs sm:text-sm text-emerald-200 mt-0.5">
+                    {activeStep.outputText}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Section Jump / Replay Pills */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">

@@ -73,9 +73,17 @@ export const ProfilePage: React.FC = () => {
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-purple-500/15 blur-3xl" />
         <div className="relative flex items-center gap-4">
           <div className="relative shrink-0">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 via-indigo-600 to-cyan-500 font-display text-2xl font-black text-white shadow-xl">
-              {initials}
-            </div>
+            {u.avatar_url ? (
+              <img
+                src={u.avatar_url}
+                alt={u.display_name}
+                className="h-16 w-16 rounded-2xl object-cover border-2 border-purple-400/60 shadow-xl"
+              />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 via-indigo-600 to-cyan-500 font-display text-2xl font-black text-white shadow-xl">
+                {initials}
+              </div>
+            )}
             <span className="absolute -bottom-2 -right-2 rounded-lg bg-amber-400 px-2 py-0.5 font-display text-[10px] font-black text-slate-950 shadow">
               LVL {u.level}
             </span>

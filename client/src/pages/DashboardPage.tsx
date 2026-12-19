@@ -21,6 +21,7 @@ import {
   Database,
   Rocket,
   ArrowRight,
+  Brain,
 } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import type { BadgeItem, UserProfile } from '../types';
@@ -82,6 +83,13 @@ const WORLD_THEMES: Record<
     accent: 'from-orange-400 to-rose-500',
     emoji: '🗄️',
   },
+  aptitude: {
+    icon: Brain,
+    gradient: 'from-pink-500/20 via-fuchsia-500/10 to-purple-500/15 border-pink-400/40',
+    badge: 'bg-pink-500/20 text-pink-300 border-pink-400/40',
+    accent: 'from-pink-400 to-purple-500',
+    emoji: '🧠',
+  },
 };
 
 export const DashboardPage: React.FC = () => {
@@ -131,9 +139,17 @@ export const DashboardPage: React.FC = () => {
           <div className="flex items-start sm:items-center gap-4 sm:gap-5">
             {/* Avatar Crest */}
             <div className="relative shrink-0">
-              <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 font-display text-2xl sm:text-3xl font-black text-white shadow-xl">
-                {initials}
-              </div>
+              {u.avatar_url ? (
+                <img
+                  src={u.avatar_url}
+                  alt={u.display_name}
+                  className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover border-2 border-cyan-400/60 shadow-xl"
+                />
+              ) : (
+                <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 font-display text-2xl sm:text-3xl font-black text-white shadow-xl">
+                  {initials}
+                </div>
+              )}
               <span className="absolute -bottom-2 -right-2 rounded-lg bg-amber-400 px-2 py-0.5 font-display text-[10px] font-black text-slate-950 shadow">
                 LVL {u.level}
               </span>
@@ -182,6 +198,12 @@ export const DashboardPage: React.FC = () => {
                 <div className="text-[10px] opacity-90">Resume Active Quest</div>
                 <div>{al ? `${al.title}` : 'Start Playing'}</div>
               </div>
+            </Link>
+            <Link
+              to="/aptitude-arena"
+              className="flex items-center gap-2 rounded-2xl border border-pink-400/50 bg-pink-500/15 px-5 py-4 font-display text-xs font-bold uppercase text-pink-200 hover:bg-pink-500/25 transition"
+            >
+              <Brain className="h-4 w-4" /> Placement Prep
             </Link>
             <Link
               to="/video-testing"
@@ -234,7 +256,7 @@ export const DashboardPage: React.FC = () => {
               All 9 Levels <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {worlds.map((w) => {
               const style = WORLD_THEMES[w.slug] || WORLD_THEMES.python;
               const Icon = style.icon;

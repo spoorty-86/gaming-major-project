@@ -14,6 +14,7 @@ import {
   Users,
   ArrowRight,
   Sparkles,
+  Brain,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Intro3DCinematicPlayer } from '../components/Intro3DCinematicPlayer';
@@ -56,6 +57,14 @@ export const LandingPage: React.FC = () => {
       color: 'from-orange-500/20 to-rose-500/10 border-orange-400/40',
       badge: 'text-orange-300 border-orange-400/40 bg-orange-500/15',
       icon: Database,
+    },
+    {
+      title: 'WORLD 4: APTITUDE',
+      theme: '3D Brain Logic Arena',
+      desc: '54 placement topics across Quantitative Aptitude, Logical Reasoning, Verbal Ability & Data Interpretation + Company Mocks.',
+      color: 'from-pink-500/20 to-purple-500/10 border-pink-400/40',
+      badge: 'text-pink-300 border-pink-400/40 bg-pink-500/15',
+      icon: Brain,
     },
   ];
 
@@ -123,9 +132,9 @@ export const LandingPage: React.FC = () => {
         <Intro3DCinematicPlayer />
       </section>
 
-      {/* 3 Worlds */}
+      {/* 4 Worlds */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {worlds.map((w) => {
             const Icon = w.icon;
             return (
